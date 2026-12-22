@@ -20,9 +20,10 @@ import LocalizedAppearance from './localized-text/LocalizedAppearanceEditor.comp
 import metadataSettings from './metadata-settings/metadataSettings.component.jsx'
 import Oauth2ClientEditor from './oauth2-client-editor/OAuth2ClientEditor.component.jsx'
 import Oauth2ClientEditor41 from './oauth2-client-editor-41/OAuth2ClientEditor.component.jsx'
+import PeriodConfiguration from './period-configuration/PeriodConfiguration.jsx'
 import PeriodTypes from './period-types/PeriodTypes.component.jsx'
 import settingsActions from './settingsActions.js'
-import { categories } from './settingsCategories.js'
+import { categories, groupSettingsBySection } from './settingsCategories.js'
 import classes from './SettingsFields.module.css'
 import settingsKeyMapping from './settingsKeyMapping.js'
 import settingsStore from './settingsStore.js'
@@ -57,7 +58,24 @@ const styles = {
     },
 }
 
+// The same class for the same field on every render. A new class would mount
+// the field again whenever any setting is saved.
+const userSettingsOverrides = new Map()
+
 function wrapUserSettingsOverride({ component, valueLabel }) {
+    const byValueLabel = userSettingsOverrides.get(component) ?? new Map()
+    userSettingsOverrides.set(component, byValueLabel)
+
+    if (!byValueLabel.has(valueLabel)) {
+        byValueLabel.set(
+            valueLabel,
+            createUserSettingsOverride({ component, valueLabel })
+        )
+    }
+    return byValueLabel.get(valueLabel)
+}
+
+function createUserSettingsOverride({ component, valueLabel }) {
     return class extends component {
         render() {
             const labelStyle = Object.assign({}, styles.userSettingsOverride)
@@ -313,6 +331,13 @@ class SettingsFields extends React.Component {
                     ...fieldBase,
                     component: PeriodTypes,
                 }
+
+            case 'periodConfiguration':
+                return {
+                    ...fieldBase,
+                    component: PeriodConfiguration,
+                }
+
             case 'colorPicker':
                 return {
                     ...fieldBase,
@@ -339,7 +364,6 @@ class SettingsFields extends React.Component {
     }
 
     renderFields(settings) {
-        const d2 = this.context.d2
         if (settings.length === 0) {
             return (
                 <div style={styles.noHits}>
@@ -358,7 +382,32 @@ class SettingsFields extends React.Component {
             )
         }
 
-        const fields = settings
+        return (
+            <Card className={classes.card} key={this.props.category}>
+                {groupSettingsBySection({
+                    category: this.props.category,
+                    settings,
+                }).map((group) => (
+                    <div key={group.settings[0]} className={classes.section}>
+                        {group.label && (
+                            <h2 className={classes.sectionHeading}>
+                                {group.label}
+                            </h2>
+                        )}
+                        <FormBuilder
+                            fields={this.buildFields(group.settings)}
+                            onUpdateField={settingsActions.saveKey}
+                        />
+                    </div>
+                ))}
+            </Card>
+        )
+    }
+
+    buildFields(settings) {
+        const d2 = this.context.d2
+
+        return settings
             .map((key) => {
                 const mapping = settingsKeyMapping[key]
 
@@ -422,15 +471,6 @@ class SettingsFields extends React.Component {
 
                 return field
             })
-
-        return (
-            <Card className={classes.card} key={this.props.category}>
-                <FormBuilder
-                    fields={fields}
-                    onUpdateField={settingsActions.saveKey}
-                />
-            </Card>
-        )
     }
 
     render() {

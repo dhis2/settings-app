@@ -1,26 +1,12 @@
 import i18n from '@dhis2/d2-i18n'
+import {
+    financialYearStartToPeriodType,
+    weeklyStartToPeriodType,
+} from './period-configuration/periodFamilies.js'
 
 const canBeOverridenLabel = i18n.t(
     'This setting can be overridden by user settings'
 )
-
-const weeklyStartToPeriodType = {
-    WEEKLY: 'Weekly',
-    WEEKLY_WEDNESDAY: 'WeeklyWednesday',
-    WEEKLY_THURSDAY: 'WeeklyThursday',
-    WEEKLY_FRIDAY: 'WeeklyFriday',
-    WEEKLY_SATURDAY: 'WeeklySaturday',
-    WEEKLY_SUNDAY: 'WeeklySunday',
-}
-
-const financialYearStartToPeriodType = {
-    FINANCIAL_YEAR_FEBRUARY: 'FinancialFeb',
-    FINANCIAL_YEAR_APRIL: 'FinancialApril',
-    FINANCIAL_YEAR_JULY: 'FinancialJuly',
-    FINANCIAL_YEAR_AUGUST: 'FinancialAug',
-    FINANCIAL_YEAR_SEPTEMBER: 'FinancialSep',
-    FINANCIAL_YEAR_OCTOBER: 'FinancialOct',
-}
 
 const relativePeriodToPeriodType = {
     THIS_WEEK: 'weekly',
@@ -249,6 +235,19 @@ const settingsKeyMapping = {
     dataOutputPeriodTypes: {
         type: 'periodTypes',
         searchLabels: [i18n.t('Period types'), i18n.t('Allowed period types')],
+    },
+    periodConfiguration: {
+        type: 'periodConfiguration',
+        searchLabels: [
+            i18n.t('Period configuration'),
+            i18n.t('Period types'),
+            i18n.t('Allowed period types'),
+            i18n.t('Relative periods'),
+            i18n.t('Period display names'),
+            i18n.t('Default relative period for analysis'),
+            i18n.t('Weekly relative period start day'),
+            i18n.t('Financial year relative period start month'),
+        ],
     },
     keyAnalysisRelativePeriod: {
         label: i18n.t('Default relative period for analysis'),

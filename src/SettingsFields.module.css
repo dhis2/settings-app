@@ -3,3 +3,14 @@
     padding: 1rem 2rem;
     max-width: 1000px;
 }
+
+.section + .section {
+    margin-top: 40px;
+}
+
+.sectionHeading {
+    margin: 16px 0 8px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--colors-grey900);
+}

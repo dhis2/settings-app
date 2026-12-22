@@ -74,97 +74,145 @@ export const categories = {
         label: i18n.t('Analytics'),
         icon: 'equalizer',
         pageLabel: i18n.t('Analytics settings'),
+        sections: {
+            periods: i18n.t('Period configuration'),
+            display: i18n.t('Display & formatting'),
+            calculation: i18n.t('Calculation & data output'),
+            caching: i18n.t('Caching & performance'),
+            dashboards: i18n.t('Dashboards'),
+            maps: i18n.t('Maps'),
+        },
         settings: [
-            {
-                setting: 'keyAnalysisDisplayProperty',
-            },
-            {
-                setting: 'keyAnalysisDigitGroupSeparator',
-            },
+            // Periods, 2.42 and earlier
             {
                 setting: 'keyHideDailyPeriods',
+                section: 'periods',
                 maximumApiVersion: 42,
             },
             {
                 setting: 'keyHideWeeklyPeriods',
+                section: 'periods',
                 maximumApiVersion: 42,
             },
             {
                 setting: 'keyHideBiWeeklyPeriods',
+                section: 'periods',
                 maximumApiVersion: 42,
             },
             {
                 setting: 'keyHideMonthlyPeriods',
+                section: 'periods',
                 maximumApiVersion: 42,
             },
             {
                 setting: 'keyHideBiMonthlyPeriods',
+                section: 'periods',
                 maximumApiVersion: 42,
             },
+            // Periods, 2.43
             {
                 setting: 'dataOutputPeriodTypes',
+                section: 'periods',
                 minimumApiVersion: 43,
+                maximumApiVersion: 43,
             },
+            // Periods, 2.43 and earlier
             {
                 setting: 'keyAnalysisRelativePeriod',
+                section: 'periods',
+                maximumApiVersion: 43,
             },
             {
                 setting: 'analyticsWeeklyStart',
+                section: 'periods',
                 minimumApiVersion: 43,
+                maximumApiVersion: 43,
             },
             {
                 setting: 'analyticsFinancialYearStart',
+                section: 'periods',
+                maximumApiVersion: 43,
+            },
+            // Periods, 2.44 and later: includes the three settings above
+            {
+                setting: 'periodConfiguration',
+                section: 'periods',
+                minimumApiVersion: 44,
             },
             {
-                setting: 'keyCacheStrategy',
+                setting: 'keyAnalysisDisplayProperty',
+                section: 'display',
             },
             {
-                setting: 'keyCacheability',
+                setting: 'keyAnalysisDigitGroupSeparator',
+                section: 'display',
             },
             {
-                setting: 'keyAnalyticsCacheTtlMode',
-            },
-            {
-                setting: 'keyAnalyticsCacheProgressiveTtlFactor',
-            },
-            {
-                setting: 'keyIgnoreAnalyticsApprovalYearThreshold',
+                setting: 'keyIncludeZeroValuesInAnalytics',
+                section: 'calculation',
             },
             {
                 setting:
                     'keyRespectMetaDataStartEndDatesInAnalyticsTableExport',
+                section: 'calculation',
             },
             {
-                setting: 'keyIncludeZeroValuesInAnalytics',
+                setting: 'keyIgnoreAnalyticsApprovalYearThreshold',
+                section: 'calculation',
+            },
+            {
+                setting: 'keyCacheStrategy',
+                section: 'caching',
+            },
+            {
+                setting: 'keyCacheability',
+                section: 'caching',
+            },
+            {
+                setting: 'keyAnalyticsCacheTtlMode',
+                section: 'caching',
+            },
+            {
+                setting: 'keyAnalyticsCacheProgressiveTtlFactor',
+                section: 'caching',
             },
             {
                 setting: 'keyEmbeddedDashboardsEnabled',
+                section: 'dashboards',
                 minimumApiVersion: 42,
             },
             {
                 setting: 'keyDashboardContextMenuItemSwitchViewType',
+                section: 'dashboards',
             },
             {
                 setting: 'keyDashboardContextMenuItemOpenInRelevantApp',
+                section: 'dashboards',
             },
             {
                 setting:
                     'keyDashboardContextMenuItemShowInterpretationsAndDetails',
+                section: 'dashboards',
             },
             {
                 setting: 'keyDashboardContextMenuItemViewFullscreen',
-            },
-            {
-                setting: 'orgUnitCentroidsInEventsAnalytics',
-            },
-            {
-                setting: 'facilityOrgUnitGroupSet',
-            },
-            {
-                setting: 'facilityOrgUnitLevel',
+                section: 'dashboards',
             },
             {
                 setting: 'keyDefaultBaseMap',
+                section: 'maps',
+            },
+            {
+                setting: 'facilityOrgUnitGroupSet',
+                section: 'maps',
+            },
+            {
+                setting: 'facilityOrgUnitLevel',
+                section: 'maps',
+            },
+            {
+                setting: 'orgUnitCentroidsInEventsAnalytics',
+                section: 'maps',
             },
         ],
     },
@@ -464,6 +512,28 @@ export const filterSettingsByApiVersion = ({ settings, apiVersion }) =>
             return true
         })
         .map((setting) => setting.setting)
+
+// Splits the settings of a category into its sections, in the order given.
+// A category without sections is one group without a label.
+export const groupSettingsBySection = ({ category, settings }) => {
+    const { sections = {}, settings: categorySettings = [] } =
+        categories[category] ?? {}
+    const groups = []
+
+    settings.forEach((key) => {
+        const section = categorySettings.find(
+            ({ setting }) => setting === key
+        )?.section
+        const group = groups[groups.length - 1]
+
+        if (group && group.section === section) {
+            group.settings.push(key)
+        } else {
+            groups.push({ section, label: sections[section], settings: [key] })
+        }
+    })
+    return groups
+}
 
 export const filterCategoriesByApiVersion = ({ categories, apiVersion }) =>
     Object.fromEntries(

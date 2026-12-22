@@ -207,7 +207,12 @@ class AppComponent extends React.Component {
                             onChangeSearchText={this.doSearch}
                             searchText={this.state.searchText}
                         />
-                        <form autoComplete="off" className={styles.contentArea}>
+                        <form
+                            autoComplete="off"
+                            className={styles.contentArea}
+                            // Nothing here is submitted: settings are saved one by one
+                            onSubmit={(event) => event.preventDefault()}
+                        >
                             <SettingsFields
                                 category={this.state.category}
                                 currentSettings={this.state.currentSettings}
